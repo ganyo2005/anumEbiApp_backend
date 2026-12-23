@@ -1,6 +1,6 @@
 # Uploads the backend to cPanel over FTPS on every push to master.
 # Needs three repository secrets (GitHub > Settings > Secrets and variables > Actions):
-#   FTP_SERVER    ftp.api.anidasoexpressbooking.online
+#   FTP_SERVER    ftp.anidasoexpressbooking.online
 #   FTP_USERNAME  api.anumEbi@api.anidasoexpressbooking.online
 #   FTP_PASSWORD  that account's password
 # The FTP account's directory must be the Python app's root folder
@@ -37,6 +37,7 @@ jobs:
         run: |
           date -u > restart.txt
           lftp -c "
+            debug 3
             set ftp:ssl-force true
             set ftp:ssl-protect-data true
             set ssl:verify-certificate true
@@ -44,7 +45,7 @@ jobs:
             set net:max-retries 5
             set net:reconnect-interval-base 5
             open --env-password -u \"$FTP_USERNAME\" \"$FTP_SERVER\"
-            mirror --reverse --verbose --no-perms --parallel=2 \
+            mirror --reverse --verbose --no-perms --parallel=1 \
               -x '^\.git' -x '^\.github/' -x '^\.env$' -x '^db\.sqlite3' \
               -x '^media/' -x '^staticfiles/' -x '__pycache__/' \
               -x '^venv/' -x '^\.venv/' -x '^tmp/' -x '^stderr\.log$' \
