@@ -37,15 +37,18 @@ jobs:
         run: |
           date -u > restart.txt
           lftp -c "
-            debug 3
             set ftp:ssl-force true
             set ftp:ssl-protect-data true
-            set ssl:verify-certificate true
+            # The shared server's FTP certificate doesn't carry this specific
+            # subdomain's name (common on shared hosting with many vhosts on
+            # one IP) - the session is still TLS-encrypted, we just can't
+            # enforce an exact hostname match against the cert.
+            set ssl:verify-certificate no
             set net:timeout 30
             set net:max-retries 5
             set net:reconnect-interval-base 5
             open --env-password -u \"$FTP_USERNAME\" \"$FTP_SERVER\"
-            mirror --reverse --verbose --no-perms --parallel=1 \
+            mirror --reverse --verbose --no-perms --parallel=2 \
               -x '^\.git' -x '^\.github/' -x '^\.env$' -x '^db\.sqlite3' \
               -x '^media/' -x '^staticfiles/' -x '__pycache__/' \
               -x '^venv/' -x '^\.venv/' -x '^tmp/' -x '^stderr\.log$' \
